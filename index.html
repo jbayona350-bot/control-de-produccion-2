@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Producción</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            color: black;
+        }
+
+        h1 {
+            text-align: center;
+            color: darkred;
+        }
+
+        .contenedor {
+            width: 80%;
+            margin: 20px auto;
+        }
+
+        table {
+            width: 100%;
+            border: 1px solid black;
+            border-collapse: collapse;
+            background-color: #e6f2ff;
+        }
+
+        th, td {
+            border: 1px solid black;
+            padding: 6px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #99ccff;
+            color: black;
+        }
+
+        .bajo { color: red; }
+        .aceptable { color: orange; }
+        .excelente { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Control de Producción</h1>
+
+    <script>
+        let nombre = prompt("Ingrese el nombre del operario:");
+        let producto = prompt("Ingrese el tipo de producto (A, B o C):").toUpperCase();
+        let costoUnitario;
+
+        function obtenerCosto(producto) {
+            switch (producto) {
+                case "A": return 5000;
+                case "B": return 7000;
+                case "C": return 10000;
+                default:
+                    alert("Código inválido. Se asignará Componente A.");
+                    return 5000;
+            }
+        }
+
+        costoUnitario = obtenerCosto(producto);
+
+        let produccion = [];
+        let componentes = [];
+        let continuar = true;
+
+        while (continuar) {
+            componentes.push(producto);
+            let piezas = prompt("Ingrese la cantidad de piezas producidas hoy del componente:");
+            piezas = parseInt(piezas);
+
+            if (piezas >= 0) {
+                produccion.push(piezas);
+            } else {
+                alert("Ingrese un número válido de piezas.");
+                continue;
+            }
+
+            let respuesta = prompt("¿Desea registrar otro día? (si/no)").toLowerCase();
+            if (respuesta === "si") {
+                producto = prompt("Ingrese el tipo de producto (A, B o C):").toUpperCase();
+                costoUnitario = obtenerCosto(producto);
+            } else {
+                continuar = false;
+            }
+        }
+
+        let totalPiezas = 0;
+        let costoTotal = 0;
+
+        for (let i = 0; i < produccion.length; i++) {
+            totalPiezas += produccion[i];
+            costoTotal += produccion[i] * obtenerCosto(componentes[i]);
+        }
+
+        let rendimiento = "";
+        let clase = "";
+        if (totalPiezas < 50) {
+            rendimiento = "Bajo rendimiento";
+            clase = "bajo";
+        } else if (totalPiezas <= 100) {
+            rendimiento = "Rendimiento aceptable";
+            clase = "aceptable";
+        } else {
+            rendimiento = "Rendimiento excelente";
+            clase = "excelente";
+        }
+
+        let filas = "";
+        for (let i = 0; i < produccion.length; i++) {
+            filas += "<tr><td>Día " + (i+1) + "</td><td>" + componentes[i] + "</td><td>" + produccion[i] + "</td><td>$" + (produccion[i] * obtenerCosto(componentes[i])).toLocaleString() + "</td></tr>";
+        }
+
+        document.write(
+            "<div class='contenedor'>" +
+                "<p><strong>Operario:</strong> " + nombre + "</p>" +
+                "<table>" +
+                    "<tr><th colspan='2'>Detalle</th></tr>" +
+                    "<tr><td><strong>Total de piezas</strong></td><td>" + totalPiezas + "</td></tr>" +
+                    "<tr><td><strong>Costo total</strong></td><td>$" + costoTotal.toLocaleString() + "</td></tr>" +
+                    "<tr><td><strong>Rendimiento</strong></td><td class='" + clase + "'>" + rendimiento + "</td></tr>" +
+                    "<tr><th colspan='4'>Producción por día</th></tr>" +
+                    "<tr><th>Día</th><th>Componente</th><th>Piezas</th><th>Costo del día</th></tr>" +
+                    filas +
+                "</table>" +
+            "</div>"
+        );
+    </script>
+</body>
+</html>
+
